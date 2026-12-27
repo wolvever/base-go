@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	auth "github.com/wolvever/base-go/auth-go"
+	auth "github.com/wolvever/base-go/auth"
 )
 
 // Verifier binds one versioned BCE IAM endpoint to its console credential.

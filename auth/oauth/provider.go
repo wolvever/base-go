@@ -3,7 +3,7 @@ package oauth
 
 import (
 	"context"
-	auth "github.com/wolvever/base-go/auth-go"
+	auth "github.com/wolvever/base-go/auth"
 	"golang.org/x/oauth2"
 	"net/http"
 	"net/url"

@@ -1,7 +1,6 @@
 package sdk
 
 import (
-	"github.com/stretchr/testify/assert"
 	"testing"
 )
 
@@ -28,7 +27,9 @@ func TestPagingRequest_IsPage(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.desc, func(t *testing.T) {
 			actual := tc.paging.IsPage()
-			assert.Equal(t, tc.want, actual)
+			if actual != tc.want {
+				t.Errorf("got %v, want %v", actual, tc.want)
+			}
 		})
 	}
 }
@@ -56,7 +57,9 @@ func TestPagingRequest_GetPageNo(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.desc, func(t *testing.T) {
 			actual := tc.paging.GetPageNo()
-			assert.Equal(t, tc.want, actual)
+			if actual != tc.want {
+				t.Errorf("got %v, want %v", actual, tc.want)
+			}
 		})
 	}
 }
@@ -91,7 +94,9 @@ func TestPagingRequest_GetPageSize(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.desc, func(t *testing.T) {
 			actual := tc.paging.GetPageSize()
-			assert.Equal(t, tc.want, actual)
+			if actual != tc.want {
+				t.Errorf("got %v, want %v", actual, tc.want)
+			}
 		})
 	}
 }
@@ -99,13 +104,17 @@ func TestPagingRequest_GetPageSize(t *testing.T) {
 func TestPagingRequest_Offset(t *testing.T) {
 	paging := PagingRequest{}
 	actual := paging.Offset()
-	assert.Equal(t, 0, actual)
+	if actual != 0 {
+		t.Errorf("got %v, want %v", actual, 0)
+	}
 }
 
 func TestPagingRequest_Limit(t *testing.T) {
 	paging := PagingRequest{}
 	actual := paging.Limit()
-	assert.Equal(t, 20, actual)
+	if actual != 20 {
+		t.Errorf("got %v, want %v", actual, 20)
+	}
 }
 
 func TestPagingRequest_IsOrder(t *testing.T) {
@@ -130,7 +139,9 @@ func TestPagingRequest_IsOrder(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.desc, func(t *testing.T) {
 			actual := tc.paging.IsOrder()
-			assert.Equal(t, tc.want, actual)
+			if actual != tc.want {
+				t.Errorf("got %v, want %v", actual, tc.want)
+			}
 		})
 	}
 }
@@ -157,7 +168,9 @@ func TestPagingRequest_GetOrder(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.desc, func(t *testing.T) {
 			actual := tc.paging.GetOrder()
-			assert.Equal(t, tc.want, actual)
+			if actual != tc.want {
+				t.Errorf("got %v, want %v", actual, tc.want)
+			}
 		})
 	}
 }
@@ -168,5 +181,7 @@ func TestPagingRequest_DBOrder(t *testing.T) {
 		OrderBy: "created_at",
 	}
 	actual := paging.DBOrder()
-	assert.Equal(t, "created_at desc", actual)
+	if actual != "created_at desc" {
+		t.Errorf("got %v, want %v", actual, "created_at desc")
+	}
 }

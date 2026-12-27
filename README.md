@@ -1,54 +1,53 @@
 # base-go
 
-Build Go HTTP services and clients with Gin, explicit resource lifecycles,
-and optional storage adapters. The example runs on loopback with no
-external services or credentials.
+Go clients can use one module for HTTP requests, file transfers, authentication,
+and resumable workflows. The SDK uses only the Go standard library.
 
-## Run the example
+## Install
 
-Use Go 1.26.10 or later. From the repository root, run
-
-```sh
-go run ./examples/service
-```
-
-In another terminal, run
+Use Go 1.27 or later. Run this command in your application module.
 
 ```sh
-curl -i -H "X-Request-ID: demo-42" http://127.0.0.1:8080/ping
+go get github.com/wolvever/base-go@v0.1.0
 ```
 
-Expect HTTP 200, the body `pong`, and `X-Request-ID: demo-42`.
-Omit the header to generate a UUID. Unknown routes return HTTP 404 with
-the same ID in the JSON field `requestId`.
+## Create a client
 
-## Choose packages
+The signer sends credentials only to the configured HTTPS origin.
+Use a credential provider that refreshes short-lived tokens when needed.
+
+```go
+package example
+
+import (
+    "github.com/wolvever/base-go/auth"
+    "github.com/wolvever/base-go/sdk"
+)
+
+func NewClient(endpoint string, credentials auth.CredentialProvider) (*sdk.Client, error) {
+    return sdk.NewClient(sdk.Config{
+        Endpoint: endpoint,
+        Signer:   auth.Signer(endpoint, credentials),
+    })
+}
+```
 
 | Package | Use |
 | --- | --- |
-| [host](host) and [middleware](middleware) | Create a Gin router, handle errors, and track requests. |
-| [module](module) | Start dependencies first. Roll back failed startup and stop in reverse order. |
-| [db](db), [db/mongodb](db/mongodb), [redis](redis) | Connect to SQL databases, MongoDB, or Redis. SQLite uses a pure Go driver. |
-| [auth-go](auth-go) and [oauth](auth-go/oauth) | Supply bearer tokens, refresh credentials, and authorize browser or device clients. |
-| [sdk](sdk) | Paginate results, send HTTP requests, retry operations, and transfer files. |
-| [workflow](sdk/workflow) and [wsclient](sdk/wsclient) | Record workflow progress and dial WebSocket endpoints. |
-| [idempotence](idempotence) | Deduplicate requests in one process. |
-| [pkg](pkg) and [binder](pkg/binder) | Read JSON, TOML, or YAML files and bind HTTP input. |
+| [sdk](sdk) | Send HTTP requests, paginate results, retry operations, and transfer files. |
+| [sdk/workflow](sdk/workflow) | Record progress and resume interrupted operations. |
+| [sdk/wsclient](sdk/wsclient) | Open WebSockets or sign HTTP upgrades for a WebSocket library. |
+| [auth](auth) | Supply, cache, and refresh credentials. |
+| [auth/oauth](auth/oauth) | Authorize device and browser clients with OAuth. |
+| [sdk/bce](sdk/bce) | Sign requests with BCE V2 credentials. |
+| [auth/bceiam](auth/bceiam) | Verify bearer tokens with BCE IAM. |
 
-The root package is named `server`. All packages share one Go module.
-The router has no default authentication. Install your authentication
-middleware before protected routes. For JSON POST requests that use
-`clientToken`, place `IdempotenceWithStore` after authentication and
-supply a stable caller scope. An empty scope bypasses the store.
+## Migrating from the development snapshot
 
-## SDK imports
-
-Import `github.com/wolvever/base-go/sdk` for both pagination and HTTP requests.
-
-If you used `base-sdk-go`, replace that path segment with `sdk` in each
-import, including `bce`, `workflow`, and `wsclient`. Change `basesdk.` to
-`sdk.` or keep the old name with an import alias. Existing pagination
-imports work without changes.
+Change `/auth-go` to `/auth` and `/base-sdk-go` to `/sdk` in imports,
+including their subpackages. Existing `/sdk` imports work unchanged.
+The root server package, Gin middleware, storage adapters, and service
+lifecycle packages are no longer included.
 
 ## Optional BCE support
 
@@ -77,7 +76,7 @@ Set the region and service to match the endpoint. For temporary credentials,
 return the session token and expiry time from the provider. The signer
 caches credentials and shares refreshes across concurrent requests.
 
-For incoming requests, use [bceiam.Verifier](auth-go/bceiam) with a
+For incoming requests, use [bceiam.Verifier](auth/bceiam) with a
 versioned HTTPS IAM endpoint and a console credential provider.
 Call `Authenticate` to verify a bearer token. Apply your own access
 policy to the returned identity before serving the request.

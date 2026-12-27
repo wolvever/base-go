@@ -10,7 +10,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	auth "github.com/wolvever/base-go/auth-go"
+	auth "github.com/wolvever/base-go/auth"
 )
 
 func TestAuthorityFailures(t *testing.T) {

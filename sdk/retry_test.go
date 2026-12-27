@@ -164,7 +164,7 @@ func TestRetryAfterAndDeadline(t *testing.T) {
 		" 10 ": 10 * time.Second, now.Add(3 * time.Second).Format(http.TimeFormat): 3 * time.Second,
 		now.Add(-time.Second).Format(http.TimeFormat): 0, "invalid": 0,
 	} {
-		if delay := retryAfterDelay(header, now); delay != want {
+		if delay := RetryAfterDelay(header, now); delay != want {
 			t.Errorf("Retry-After %q: got %v, want %v", header, delay, want)
 		}
 	}

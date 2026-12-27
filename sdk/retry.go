@@ -83,7 +83,9 @@ func (p RetryPolicy) delay(attempt int) time.Duration {
 	return rand.N(limit)
 }
 
-func retryAfterDelay(header string, now time.Time) time.Duration {
+// RetryAfterDelay parses HTTP Retry-After seconds or dates relative to now.
+// Invalid and past values return zero. Oversized delays saturate at the maximum duration.
+func RetryAfterDelay(header string, now time.Time) time.Duration {
 	header = strings.TrimSpace(header)
 	if seconds, err := strconv.ParseUint(header, 10, 64); err == nil {
 		if seconds > math.MaxInt64/uint64(time.Second) {

@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	auth "github.com/wolvever/base-go/auth-go"
+	auth "github.com/wolvever/base-go/auth"
 	"golang.org/x/oauth2"
 )
 

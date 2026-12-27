@@ -164,7 +164,7 @@ func (c *Client) open(ctx context.Context, input Request) (*http.Response, error
 			res.Body.Close()
 			return res, err
 		}
-		retryAfter := retryAfterDelay(res.Header.Get("Retry-After"), time.Now())
+		retryAfter := RetryAfterDelay(res.Header.Get("Retry-After"), time.Now())
 		if retryAfter > policy.MaxDelay {
 			return res, nil
 		}
