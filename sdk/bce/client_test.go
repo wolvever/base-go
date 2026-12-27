@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	basesdk "github.com/wolvever/base-go/base-sdk-go"
-	"github.com/wolvever/base-go/base-sdk-go/bce"
+	"github.com/wolvever/base-go/sdk"
+	"github.com/wolvever/base-go/sdk/bce"
 )
 
 func TestClientOptIn(t *testing.T) {
@@ -30,18 +30,18 @@ func TestClientOptIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, path := range []string{"/plain", "/signed", "/plain"} {
-		cfg := basesdk.Config{Endpoint: api.URL, HTTPClient: api.Client()}
+		cfg := sdk.Config{Endpoint: api.URL, HTTPClient: api.Client()}
 		want := "default"
 		if path == "/signed" {
 			cfg.Signer = signer
 			cfg.RequestIDHeader = "X-Bce-Request-Id"
 			want = "cloud"
 		}
-		client, err := basesdk.NewClient(cfg)
+		client, err := sdk.NewClient(cfg)
 		if err != nil {
 			t.Fatal(err)
 		}
-		meta, err := client.Do(context.Background(), basesdk.Request{Method: "GET", Path: path}, nil)
+		meta, err := client.Do(context.Background(), sdk.Request{Method: "GET", Path: path}, nil)
 		if err != nil || meta.RequestID != want {
 			t.Fatalf("%s: request ID %q, want %q, error %v", path, meta.RequestID, want, err)
 		}

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	basesdk "github.com/wolvever/base-go/base-sdk-go"
+	"github.com/wolvever/base-go/sdk"
 )
 
 func TestRecover(t *testing.T) {
@@ -19,7 +19,7 @@ func TestRecover(t *testing.T) {
 	var token, stepID string
 	offline := errors.New("offline")
 	deploy := func(ctx context.Context, in string) (int, error) {
-		token = basesdk.ClientToken(ctx)
+		token = sdk.ClientToken(ctx)
 		n, err := Step(ctx, "etag", func(ctx context.Context) (int, error) { calls++; return 31, nil })
 		if err != nil {
 			return 0, err
@@ -27,10 +27,10 @@ func TestRecover(t *testing.T) {
 		return Step(ctx, "publish", func(ctx context.Context) (int, error) {
 			posts++
 			if posts == 1 {
-				stepID = basesdk.StepID(ctx)
+				stepID = sdk.StepID(ctx)
 				return 0, offline
 			}
-			if stepID == "" || stepID != basesdk.StepID(ctx) || token != opts.ClientToken {
+			if stepID == "" || stepID != sdk.StepID(ctx) || token != opts.ClientToken {
 				t.Fatal("lost step identity")
 			}
 			return n, nil

@@ -30,8 +30,8 @@ the same ID in the JSON field `requestId`.
 | [module](module) | Start dependencies first. Roll back failed startup and stop in reverse order. |
 | [db](db), [db/mongodb](db/mongodb), [redis](redis) | Connect to SQL databases, MongoDB, or Redis. SQLite uses a pure Go driver. |
 | [auth-go](auth-go) and [oauth](auth-go/oauth) | Supply bearer tokens, refresh credentials, and authorize browser or device clients. |
-| [base-sdk-go](base-sdk-go) | Send HTTP requests, retry operations, and transfer files. |
-| [workflow](base-sdk-go/workflow) and [wsclient](base-sdk-go/wsclient) | Record workflow progress and dial WebSocket endpoints. |
+| [sdk](sdk) | Paginate results, send HTTP requests, retry operations, and transfer files. |
+| [workflow](sdk/workflow) and [wsclient](sdk/wsclient) | Record workflow progress and dial WebSocket endpoints. |
 | [idempotence](idempotence) | Deduplicate requests in one process. |
 | [pkg](pkg) and [binder](pkg/binder) | Read JSON, TOML, or YAML files and bind HTTP input. |
 
@@ -41,24 +41,33 @@ middleware before protected routes. For JSON POST requests that use
 `clientToken`, place `IdempotenceWithStore` after authentication and
 supply a stable caller scope. An empty scope bypasses the store.
 
+## SDK imports
+
+Import `github.com/wolvever/base-go/sdk` for both pagination and HTTP requests.
+
+If you used `base-sdk-go`, replace that path segment with `sdk` in each
+import, including `bce`, `workflow`, and `wsclient`. Change `basesdk.` to
+`sdk.` or keep the old name with an import alias. Existing pagination
+imports work without changes.
+
 ## Optional BCE support
 
 The default client sends unsigned requests and reads `X-Request-ID`.
 Only clients you configure use BCE. Both adapters use public Go packages
 and require no cloud SDK or build tags.
 
-For outgoing requests, import [bce](base-sdk-go/bce) and pass a BCE V2
-signer to [basesdk](base-sdk-go). Use a trusted HTTPS service endpoint.
+For outgoing requests, import [bce](sdk/bce) and pass a BCE V2
+signer to [sdk](sdk). Use a trusted HTTPS service endpoint.
 
 ```go
-func newClient(endpoint string, credentials bce.CredentialProvider) (*basesdk.Client, error) {
+func newClient(endpoint string, credentials bce.CredentialProvider) (*sdk.Client, error) {
     signer, err := bce.NewSigner(bce.Config{
         Region: "bj", Service: "bos", CredentialProvider: credentials,
     })
     if err != nil {
         return nil, err
     }
-    return basesdk.NewClient(basesdk.Config{
+    return sdk.NewClient(sdk.Config{
         Endpoint: endpoint, Signer: signer, RequestIDHeader: "X-Bce-Request-Id",
     })
 }

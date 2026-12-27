@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	basesdk "github.com/wolvever/base-go/base-sdk-go"
+	"github.com/wolvever/base-go/sdk"
 )
 
 // Config selects credentials and the scope for BCE V2 signing.
@@ -34,7 +34,7 @@ type Config struct {
 
 // NewSigner implements Baidu AI Cloud's header-based BCE V2 authentication.
 // https://cloud.baidu.com/doc/Reference/s/hjwvz1y4f/
-func NewSigner(cfg Config) (basesdk.Signer, error) {
+func NewSigner(cfg Config) (sdk.Signer, error) {
 	if !isScopePart(cfg.Region) || !isScopePart(cfg.Service) ||
 		cfg.Region != strings.ToLower(cfg.Region) || cfg.Service != strings.ToLower(cfg.Service) {
 		return nil, errors.New("BCE V2 requires lowercase region and service identifiers")

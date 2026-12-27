@@ -1,4 +1,4 @@
-package basesdk_test
+package sdk_test
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	basesdk "github.com/wolvever/base-go/base-sdk-go"
+	"github.com/wolvever/base-go/sdk"
 )
 
 func TestRequestsUseFinalURLAndPreserveAPIError(t *testing.T) {
@@ -25,7 +25,7 @@ func TestRequestsUseFinalURLAndPreserveAPIError(t *testing.T) {
 	}))
 	defer api.Close()
 
-	client, err := basesdk.NewClient(basesdk.Config{
+	client, err := sdk.NewClient(sdk.Config{
 		Endpoint: api.URL + "/service/%E6%B5%8B%E8%AF%95",
 		Signer: func(r *http.Request) error {
 			if r.URL.EscapedPath() != "/service/%E6%B5%8B%E8%AF%95/files/a%20b" || r.URL.RawQuery != "name=a%26b" {
@@ -38,10 +38,10 @@ func TestRequestsUseFinalURLAndPreserveAPIError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	response, err := client.Do(context.Background(), basesdk.Request{
+	response, err := client.Do(context.Background(), sdk.Request{
 		Method: http.MethodGet, Path: "/files/a%20b", Query: url.Values{"name": {"a&b"}},
 	}, nil)
-	var failure *basesdk.APIError
+	var failure *sdk.APIError
 	if !errors.As(err, &failure) {
 		t.Fatalf("expected APIError, got %v", err)
 	}
@@ -69,7 +69,7 @@ func TestSignedRequestStopsAtRedirectAndDownloadOmitsCredentials(t *testing.T) {
 	defer api.Close()
 
 	calls := 0
-	client, err := basesdk.NewClient(basesdk.Config{
+	client, err := sdk.NewClient(sdk.Config{
 		Endpoint: api.URL, Signer: func(r *http.Request) error {
 			calls++
 			r.Header.Set("Authorization", "test")
@@ -80,7 +80,7 @@ func TestSignedRequestStopsAtRedirectAndDownloadOmitsCredentials(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	meta, err := client.Do(context.Background(), basesdk.Request{
+	meta, err := client.Do(context.Background(), sdk.Request{
 		Method: http.MethodGet, Path: "/redirect",
 		Header: http.Header{"X-Space-Id": {"test"}},
 	}, nil)

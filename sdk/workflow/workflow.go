@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	basesdk "github.com/wolvever/base-go/base-sdk-go"
+	"github.com/wolvever/base-go/sdk"
 )
 
 // Options identifies a workflow and sets its journal and recovery policy.
@@ -58,12 +58,12 @@ func Run[I, O any](ctx context.Context, opts Options, input I, fn func(context.C
 		opts.MaxAge = 24 * time.Hour
 	}
 	token := opts.ClientToken
-	if err := basesdk.ValidateClientToken(token); err != nil {
+	if err := sdk.ValidateClientToken(token); err != nil {
 		return zero, err
 	}
 	if token == "" {
 		var err error
-		token, err = basesdk.NewClientToken()
+		token, err = sdk.NewClientToken()
 		if err != nil {
 			return zero, err
 		}
@@ -86,7 +86,7 @@ func Run[I, O any](ctx context.Context, opts Options, input I, fn func(context.C
 	if done != nil {
 		return decode[O](done)
 	}
-	ctx = context.WithValue(basesdk.WithClientToken(ctx, token), key{}, w)
+	ctx = context.WithValue(sdk.WithClientToken(ctx, token), key{}, w)
 	out, err := fn(ctx, input)
 	if err != nil {
 		return zero, fmt.Errorf("workflow %s (%s): %w", opts.Name, token, err)
@@ -137,7 +137,7 @@ func Step[T any](ctx context.Context, name string, fn func(context.Context) (T, 
 		w.failed = err
 		return out, err
 	}
-	out, err := fn(basesdk.WithStep(ctx, name))
+	out, err := fn(sdk.WithStep(ctx, name))
 	if err == nil {
 		err = w.save("step", name, out)
 	}

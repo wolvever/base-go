@@ -1,5 +1,5 @@
-// Package basesdk provides an HTTP transport for OpenAPI clients.
-package basesdk
+// Package sdk provides pagination and an HTTP client for OpenAPI services.
+package sdk
 
 import (
 	"context"

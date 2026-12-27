@@ -1,4 +1,4 @@
-package basesdk
+package sdk
 
 import (
 	"net/http"
